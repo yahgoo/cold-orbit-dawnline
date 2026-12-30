@@ -26,6 +26,19 @@ Run an orbital data centre for 180 seconds in vacuum. Turn the radiator wheel to
 
 I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each tick sums compute (14 kW for 45 s, then 19 kW, plus jobs), Earth IR (237 W/m², 0.25 view factor), and sunlight (1361 W/m², 0.32 absorptance), subtracts εσAT⁴ (ε=0.90, kelvin), and divides by 27 kJ/K capacity. Radiator angle (0°–90°) scales sunlight by sin(angle), eclipse zeroes it, and a coolant leak cuts area from 100 to 76.67 m² and capacity to 22.95 kJ/K. After 7 s notice, all four events act through those terms: eclipse, a 12 s 1.7× flare, a 21 s +6 kW surge with three 1.5× jobs, and a 22 s leak. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule. A Cloudflare Worker replays logged inputs before saving top-10 scores to D1. Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–23.1 ms worst-1% mean, zero dips below 30 FPS, and 27.0–32.0 ms longest. Twenty-eight Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
 
+### The physics
+
+The radiator emits $Q = \varepsilon \sigma A T^4$, where $A$ is active area in m², $T$ is temperature in kelvin, ε = 0.90 and σ ≈ 5.6704 × 10⁻⁸ W/(m²·K⁴).
+
+- **Compute** adds 14 kW for the first 45 s, then 19 kW, plus active job loads.
+- **Sunlight** contributes 1361 W/m² × 0.32 absorptance × $A\sin(\theta)$ in full sun, with radiator angle $\theta$ measured from edge-on.
+- **Earth IR** contributes 237 W/m² × 0.25 view factor × $\varepsilon A$.
+
+The solver sums these inputs as $P_{\mathrm{in}}$ and advances at 60 ticks/s with a fixed step of 1/60 s. Each tick changes temperature by $\Delta T = (P_{\mathrm{in}} - Q)\Delta t/C$ with nominal heat capacity $C = 27$ kJ/K.
+
+- Eclipse blocks direct sunlight, a flare multiplies solar flux by 1.7, a traffic surge adds 6 kW of compute load, and a coolant leak reduces active area and heat capacity.
+- The Cloudflare Worker replays logged inputs and verifies the tick count, finish reason and score before saving the result to D1.
+
 [Thermal model, daily schedule and replay verification](docs/THERMAL-MODEL.md)
 
 ## How to play
