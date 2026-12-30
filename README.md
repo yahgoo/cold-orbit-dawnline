@@ -12,6 +12,12 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 <https://cold-orbit-dawnline.sandy-candy-8630.chatgpt.site/>
 
+<p align="center">
+  <img src="docs/shot-play.png" width="32%" alt="The coolant droplet curtain bends mid-turn above Earth">
+  <img src="docs/shot-event.png" width="32%" alt="Radiators glow orange during a solar flare at 55.8°C">
+  <img src="docs/shot-score.png" width="32%" alt="Orbit complete with $2,985 earned, a 58.2°C peak and Would rank #1">
+</p>
+
 ## The game
 
 Run an orbital data centre for 180 seconds in vacuum. Turn the radiator wheel to shed heat by radiation, accept or decline compute jobs for cash, and keep the core between 0°C and 60°C.
