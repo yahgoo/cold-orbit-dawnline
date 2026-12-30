@@ -6,6 +6,8 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 [Demo video](https://youtu.be/EmjntI4w02w) — 86-second submission demo with gameplay, Kokoro narration and the tech stack card.
 
+[X post](https://x.com/kmsum/status/2138254346290905280) — launch post with a 13-second gameplay clip.
+
 ## Play on your phone
 
 <a href="https://cold-orbit-dawnline.sandy-candy-8630.chatgpt.site/"><img src="docs/qr-play.png" width="235" height="235" alt="Scan to play Cold Orbit Dawnline"></a>
