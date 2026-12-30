@@ -28,7 +28,7 @@ I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node the
 
 ### The physics
 
-The radiator emits $Q_{\mathrm{emit}}$, where $A$ is active area in m², $T$ is temperature in kelvin, $\varepsilon = 0.90$ and $\sigma \approx 5.6704 \times 10^{-8}\ \mathrm{W/(m^2\,K^4)}$.
+The radiator emits $Q_{\mathrm{emit}}$, where $A$ is active area in m², $T$ is temperature in kelvin, $\varepsilon = 0.90$ and $\sigma \approx 5.6704 \times 10^{-8}\ \mathrm{W/(m^2\cdot K^4)}$.
 
 $$
 Q_{\mathrm{emit}} = \varepsilon \sigma A T_n^4
