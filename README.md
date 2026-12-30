@@ -12,19 +12,19 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 <https://cold-orbit-dawnline.sandy-candy-8630.chatgpt.site/>
 
+## Screenshots
+
 <p align="center">
   <img src="docs/shot-play.png" width="32%" alt="The coolant droplet curtain bends mid-turn above Earth">
   <img src="docs/shot-event.png" width="32%" alt="Radiators glow orange during a solar flare at 55.8°C">
   <img src="docs/shot-score.png" width="32%" alt="Orbit complete with $2,985 earned, a 58.2°C peak and Would rank #1">
 </p>
 
-## The game
-
-Run an orbital data centre for 180 seconds in vacuum. Turn the radiator wheel to shed heat by radiation, accept or decline compute jobs for cash, and keep the core between 0°C and 60°C.
-
 ## How I made it
 
-I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each tick sums compute (14 kW for 45 s, then 19 kW, plus jobs), Earth IR (237 W/m², 0.25 view factor), and sunlight (1361 W/m², 0.32 absorptance), subtracts εσAT⁴ (ε=0.90, kelvin), and divides by 27 kJ/K capacity. Radiator angle (0°–90°) scales sunlight by sin(angle), eclipse zeroes it, and a coolant leak cuts area from 100 to 76.67 m² and capacity to 22.95 kJ/K. After 7 s notice, all four events act through those terms: eclipse, a 12 s 1.7× flare, a 21 s +6 kW surge with three 1.5× jobs, and a 22 s leak. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule. A Cloudflare Worker replays logged inputs before saving top-10 scores to D1. Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–23.1 ms worst-1% mean, zero dips below 30 FPS, and 27.0–32.0 ms longest. Twenty-eight Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
+I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule, and a Cloudflare Worker replays logged inputs, checks the tick count, finish reason and score, then saves the day's top ten to D1.
+
+Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–24.3 ms worst-1% mean, at most two frames below 30 FPS, and 27.0–35.0 ms longest. Twenty-eight Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
 
 ### The physics
 
@@ -45,8 +45,7 @@ T_{n+1} = T_n + \frac{\Delta t}{C_n}
 \left(P_{\mathrm{compute}} + P_{\mathrm{Sun}} + P_{\mathrm{Earth}} - Q_{\mathrm{emit}}\right)
 $$
 
-- Eclipse blocks direct sunlight, a flare multiplies solar flux by 1.7, a traffic surge adds 6 kW of compute load, and a coolant leak reduces active area and heat capacity.
-- The Cloudflare Worker replays logged inputs and verifies the tick count, finish reason and score before saving the result to D1.
+- Each event is announced 7 s ahead and acts only through those terms: an eclipse blocks direct sunlight, a 12 s flare multiplies solar flux by 1.7, a 21 s traffic surge adds 6 kW of compute load with three jobs paying 1.5×, and a 22 s coolant leak reduces active area and heat capacity.
 
 [Thermal model, daily schedule and replay verification](docs/THERMAL-MODEL.md)
 
@@ -75,9 +74,9 @@ Confirm the local migration when prompted, then open [the game](http://127.0.0.1
 
 JavaScript, Three.js and GLSL render the station and Earth. Turn sharply and watch the cyan curtain bend. Droplets already in flight keep their launch velocity while the nozzles rotate. Web Audio turns temperature into pitch.
 
-The browser and Cloudflare Worker run the same simulation at 60 ticks per second. Compute, absorbed sunlight and Earth’s infrared radiation warm the core. The radiators emit **P = εσAT⁴**, with temperature in kelvin. The model treats the station as one thermal mass and compresses an orbit into three minutes.
+The browser and Cloudflare Worker run the same simulation. The model treats the station as one thermal mass and compresses an orbit into three minutes.
 
-The Worker replays submitted inputs before saving a score to D1. Wrangler runs the Worker and database locally. esbuild bundles the game.
+Wrangler runs the Worker and database locally. esbuild bundles the game.
 
 ## Credits and license
 
