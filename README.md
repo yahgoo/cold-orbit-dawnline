@@ -6,6 +6,12 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 [Demo video](https://youtu.be/EmjntI4w02w) — 86-second submission demo with gameplay, Kokoro narration and the tech stack card.
 
+## Play on your phone
+
+<a href="https://cold-orbit-dawnline.sandy-candy-8630.chatgpt.site/"><img src="docs/qr-play.png" width="235" height="235" alt="Scan to play Cold Orbit Dawnline"></a>
+
+<https://cold-orbit-dawnline.sandy-candy-8630.chatgpt.site/>
+
 ## The game
 
 Run an orbital data centre for 180 seconds in vacuum. Turn the radiator wheel to shed heat by radiation, accept or decline compute jobs for cash, and keep the core between 0°C and 60°C.
