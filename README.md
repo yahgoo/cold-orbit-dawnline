@@ -22,7 +22,7 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 ## How I made it
 
-I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule, and a Cloudflare Worker replays logged inputs, checks the tick count, finish reason and score, then saves the day's top ten to D1.
+I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule, and a Cloudflare Worker replays logged inputs, checks the tick count, finish reason and score, then saves the verified score to D1 and returns the day's top ten.
 
 Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–24.3 ms worst-1% mean, at most two frames below 30 FPS, and 27.0–35.0 ms longest. Twenty-eight Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
 
