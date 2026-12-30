@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-time="SERVER_TIME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cold Orbit · Orbital data centre</title>
+<meta name="theme-color" content="#050913">
+<meta name="description" content="A three-minute orbital survival game. Turn the radiator, finish compute jobs and keep your station between 0 and 60°C.">
+<link rel="icon" href="orbit.svg">
+<link rel="preload" as="font" href="grotesk.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+<header>
+<h1><img src="orbit.svg" alt="">COLD ORBIT</h1>
+<div class="telemetry">
+<div><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM9 9h6m-6 5h6"/></svg><span id="cash">$0</span></div>
+<div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg><span id="time">3:00</span></div>
+</div>
+<div class="actions">
+<button id="audio" class="circle" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q5 6 0 12"/><path class="silence" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<button id="reset" class="circle" aria-label="Restart run" title="Restart"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<button id="pause" class="circle" aria-label="Pause run" title="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+</div>
+</header>
+<section id="thermal" aria-label="Core temperature">
+<div class="legend" id="phase">CORE TEMP</div>
+<div class="reading"><span id="temp">34.0</span><sup>°C</sup></div>
+<div class="scale"><span>0°</span><div id="bar"><b></b></div><span>60°</span></div>
+<div class="rates"><span id="trend">↑ Heating</span><span id="preview" hidden></span></div>
+</section>
+<div id="legend-parts" hidden><span><i></i>Solar arrays · fixed</span><span><i></i>Radiator fins · turn</span></div>
+<div id="space"><canvas id="station" aria-label="Orbital computer with fixed solar arrays, pivoting radiator fins and glowing coolant jets"></canvas></div>
+<section id="desk" aria-label="Station controls">
+<div class="slot">
+<div id="coolant-label">Coolant droplets carry heat away</div>
+<div id="hint"><small>Keep the core above 0° and below 60°C</small><span><svg viewBox="0 0 24 24"><path d="M12 5l-7 7 7 7m8-14-7 7 7 7"/></svg>Drag left to cool</span></div>
+<div id="tasks" hidden></div>
+<div id="job" hidden>
+<div class="brief"><span id="name"></span><strong id="pay"></strong><span id="cost"></span></div>
+<div class="choices"><button id="no" aria-label="Decline">Decline<small>No cost</small></button><button id="yes" aria-label="Accept">Accept<small>Adds heat · pays later</small></button></div>
+</div></div>
+<div class="control">
+<div class="mark cold"><svg viewBox="0 0 24 24"><path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 17.5l19-11M3 10l4.1-1.1L6 4.8M18 19.2l-1.1-4.1L21 14M3 14l4.1 1.1L6 19.2M18 4.8l-1.1 4.1L21 10"/></svg>Space<output hidden id="losses"></output></div>
+<div id="wheel" class="pulse" role="slider" aria-label="Radiator angle from edge-on to the Sun" aria-valuemin="0" aria-valuemax="90" aria-valuenow="64" tabindex="0">
+<div class="track"></div><div class="ticks"></div>
+<div id="knob"><div class="face"></div><i></i></div>
+<div class="hub"><span id="angle">64°</span><span id="dial-label">Radiator</span></div>
+</div>
+<div class="mark hot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span id="sun-label">Sun</span><output hidden id="gains"></output></div>
+</div>
+</section>
+<button id="fps" aria-label="Show FPS" aria-pressed="false">FPS</button>
+</main>
+<dialog id="modal" aria-labelledby="title">
+<div id="card">
+<div class="brand"><img src="orbit.svg" alt="" width="32">COLD ORBIT<span id="date"></span></div>
+<h2 id="title" autofocus tabindex="-1"></h2><p id="summary"></p>
+<div id="tools"><button id="math-toggle" aria-pressed="false">Show the math</button><button id="fans">Turn on fans</button></div>
+<div id="explain" hidden></div>
+<div id="result" hidden>
+<div id="score"></div>
+<div class="outcome"><div><small>Peak temp</small><b id="peak"></b></div><div><small>Time</small><b id="survived"></b></div><div><small id="rank-label">Daily rank</small><b id="place"></b></div></div>
+<form id="submit-score"><input id="initials" aria-label="Three initials" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="3" pattern="[A-Z]{3}" required placeholder="ABC"><button id="post">Post score</button></form>
+<div id="message" role="status"></div>
+<div class="site"></div>
+</div>
+<button id="again"></button>
+<div class="secondary"><button id="board-button">Leaderboard</button><a target="_blank" rel="noopener noreferrer" id="share">Share on X ↗</a></div>
+<div id="performance" hidden><strong>Performance</strong><span id="metrics"></span></div>
+<button id="copy-stats" hidden>Copy stats</button>
+<textarea id="stats-text" aria-label="Performance stats for manual copying" readonly hidden></textarea>
+</div>
+<div id="board" hidden><h2>Daily leaderboard</h2><div id="board-day"></div>
+<ol id="leaders"></ol><p id="empty"></p><button id="back">Back</button></div>
+</dialog>
+<script type="module" src="game.js"></script>
+</body></html>

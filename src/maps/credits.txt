@@ -1,0 +1,14 @@
+Cold Orbit • Earth imagery
+
+Day surface — Reto Stöckli, NASA Goddard Space Flight Center / NASA Earth Observatory.
+Blue Marble Next Generation, July 2004, with topography and bathymetry.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+
+Night lights — NASA Earth Observatory, Black Marble 2016, Suomi NPP VIIRS.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+Clouds — Robert Simmon, NASA Earth Observatory, Crafting the Blue Marble.
+https://science.nasa.gov/blogs/earth-matters/2011/10/06/crafting-the-blue-marble/
+
+Resized and compressed for the game. Night intensity is remapped. Cloud cover
+is an illustrative drifting layer. The dates differ and this is not live imagery.

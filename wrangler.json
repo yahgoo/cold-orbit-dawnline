@@ -1,0 +1,12 @@
+{
+  "name": "cold-orbit-dawnline",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2025-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cold-orbit-local",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
