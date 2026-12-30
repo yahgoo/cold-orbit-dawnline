@@ -28,13 +28,22 @@ I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node the
 
 ### The physics
 
-The radiator emits $Q = \varepsilon \sigma A T^4$, where $A$ is active area in m², $T$ is temperature in kelvin, ε = 0.90 and σ ≈ 5.6704 × 10⁻⁸ W/(m²·K⁴).
+The radiator emits $Q_{\mathrm{emit}}$, where $A$ is active area in m², $T$ is temperature in kelvin, $\varepsilon = 0.90$ and $\sigma \approx 5.6704 \times 10^{-8}\ \mathrm{W/(m^2\,K^4)}$.
+
+$$
+Q_{\mathrm{emit}} = \varepsilon \sigma A T_n^4
+$$
 
 - **Compute** adds 14 kW for the first 45 s, then 19 kW, plus active job loads.
-- **Sunlight** contributes 1361 W/m² × 0.32 absorptance × $A\sin(\theta)$ in full sun, with radiator angle $\theta$ measured from edge-on.
-- **Earth IR** contributes 237 W/m² × 0.25 view factor × $\varepsilon A$.
+- **Sunlight** contributes $1361\ \mathrm{W/m^2} \times 0.32\ \text{absorptance} \times A\sin(\theta)$ in full sun, with radiator angle $\theta$ measured from edge-on.
+- **Earth IR** contributes $237\ \mathrm{W/m^2} \times 0.25\ \text{view factor} \times \varepsilon A$.
 
-The solver sums these inputs as $P_{\mathrm{in}}$ and advances at 60 ticks/s with a fixed step of 1/60 s. Each tick changes temperature by $\Delta T = (P_{\mathrm{in}} - Q)\Delta t/C$ with nominal heat capacity $C = 27$ kJ/K.
+The solver sums these inputs as $P_{\mathrm{in}}$ and advances at 60 ticks/s with a fixed step of $\Delta t = 1/60\ \mathrm{s}$. Each tick changes temperature by $\Delta T$ with nominal heat capacity $C = 27\ \mathrm{kJ/K}$.
+
+$$
+T_{n+1} = T_n + \frac{\Delta t}{C_n}
+\left(P_{\mathrm{compute}} + P_{\mathrm{Sun}} + P_{\mathrm{Earth}} - Q_{\mathrm{emit}}\right)
+$$
 
 - Eclipse blocks direct sunlight, a flare multiplies solar flux by 1.7, a traffic surge adds 6 kW of compute load, and a coolant leak reduces active area and heat capacity.
 - The Cloudflare Worker replays logged inputs and verifies the tick count, finish reason and score before saving the result to D1.
