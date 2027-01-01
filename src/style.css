@@ -148,6 +148,8 @@ header{position:absolute;top:clamp(14px,3.3dvh,32px);align-items:flex-start}
 .slot{height:85px;margin-bottom:.45dvh}
 }
 
+/* Keep frame diagnostics available to QA only. */
+#fps,#performance,#copy-stats,#stats-text{display:none}
 #fps{position:absolute;bottom:max(2px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));border:0;background:transparent;color:#8299b5;font:12px Mono,monospace;min-width:44px;text-align:left;padding:0 6px}
 #fps[aria-pressed=true]{color:#b8e3ff}
 
