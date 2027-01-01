@@ -16,7 +16,7 @@ export default {
     const raw=assets[path]
     let body
     if(ext==='html'){
-      body=raw.replace('SERVER_TIME',String(Date.now()))
+      body=raw
       headers['Cache-Control']='no-store'
     }else if(ext==='webp'||ext==='woff2'){
       const str=atob(raw)

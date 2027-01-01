@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-time="SERVER_TIME">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -56,13 +56,13 @@
 </main>
 <dialog id="modal" aria-labelledby="title">
 <div id="card">
-<div class="brand"><img src="orbit.svg" alt="" width="32">COLD ORBIT<span id="date"></span></div>
+<div class="brand"><img src="orbit.svg" alt="" width="32">COLD ORBIT</div>
 <h2 id="title" autofocus tabindex="-1"></h2><p id="summary"></p>
 <div id="tools"><button id="math-toggle" aria-pressed="false">Show the math</button><button id="fans">Turn on fans</button></div>
 <div id="explain" hidden></div>
 <div id="result" hidden>
 <div id="score"></div>
-<div class="outcome"><div><small>Peak temp</small><b id="peak"></b></div><div><small>Time</small><b id="survived"></b></div><div><small id="rank-label">Daily rank</small><b id="place"></b></div></div>
+<div class="outcome"><div><small>Peak temp</small><b id="peak"></b></div><div><small>Time</small><b id="survived"></b></div><div><small id="rank-label">All-time rank</small><b id="place"></b></div></div>
 <form id="submit-score"><input id="initials" aria-label="Three initials" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="3" pattern="[A-Z]{3}" required placeholder="ABC"><button id="post">Post score</button></form>
 <div id="message" role="status"></div>
 <div class="site"></div>
@@ -73,8 +73,12 @@
 <button id="copy-stats" hidden>Copy stats</button>
 <textarea id="stats-text" aria-label="Performance stats for manual copying" readonly hidden></textarea>
 </div>
-<div id="board" hidden><h2>Daily leaderboard</h2><div id="board-day"></div>
-<ol id="leaders"></ol><p id="empty"></p><button id="back">Back</button></div>
+<div id="board" hidden>
+<div id="intro-brand" class="brand" hidden><img src="orbit.svg" alt="" width="32">COLD ORBIT</div>
+<h2 id="board-title">All-time leaderboard</h2>
+<div id="target" aria-live="polite" hidden></div>
+<ol id="leaders"></ol><p id="empty"></p><button id="back">Back</button>
+<button id="play" hidden>Play</button></div>
 </dialog>
 <script type="module" src="game.js"></script>
 </body></html>

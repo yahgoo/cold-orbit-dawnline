@@ -1,4 +1,4 @@
-import {schedule,utcDay,eventAt} from './daily.js'
+import {schedule,eventAt} from './daily.js'
 import {orbit} from './orbit.js'
 // SI units. Single lumped node. Effective radiator area includes all emitting surfaces.
 export const area=100, epsilon=.90, sigma=5.670374419e-8, capacity=27000
@@ -18,8 +18,8 @@ export function flux(celsius,angle,watts=0,shadow=0,event='',base=19000){
   return {solar,earth,compute,emitted,liquid,solid,mass,rate:(compute+solar+earth-emitted)/mass}
 }
 export const clamp=a=>Math.max(0,Math.min(90,a))
-export function create(day=utcDay()){
-  return {day,...schedule(day),t:0,temp:34,peak:34,angle:64,cash:0,active:[],offer:null,index:0,finish:'',frame:0}
+export function create(){
+  return {...schedule(),t:0,temp:34,peak:34,angle:64,cash:0,active:[],offer:null,index:0,finish:'',frame:0}
 }
 export function balance(g,extra=0){
   return flux(g.temp,g.angle,power(g)+extra,1-orbit(g.t).direct,eventAt(g)?.type,baseLoad(g.t))

@@ -24,9 +24,9 @@ Cold Orbit Dawnline was built for YC and OpenAI’s **12 Days of Astra**.
 
 ## How I made it
 
-I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. Each UTC day seeds a 32-bit LCG from YYYYMMDD for one 13-job schedule, and a Cloudflare Worker replays logged inputs, checks the tick count, finish reason and score, then saves the verified score to D1 and returns the day's top ten.
+I built Cold Orbit Dawnline with GPT-6.3 Astra in Codex around a single-node thermal model stepped at 60 ticks/s. A 32-bit LCG with the fixed seed 20261231 reproduces the same 13-job schedule on every run. A Cloudflare Worker replays logged inputs, checks the tick count, finish reason and score, then saves the verified score to D1 and returns the all-time top ten.
 
-Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–24.3 ms worst-1% mean, at most two frames below 30 FPS, and 27.0–35.0 ms longest. Twenty-eight Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
+Portrait-first Three.js batches meshes, draws up to 3,120 ballistic droplets and Earth in single calls, lazy-loads ~698 KiB of maps, and degrades detail under load; 180 s iPhone 15 Pro Simulator Safari runs measured 59.9–60.0 FPS avg, 22.0–24.3 ms worst-1% mean, at most two frames below 30 FPS, and 27.0–35.0 ms longest. Twenty-nine Node tests cover physics, droplets, orbit, and replay. Playtesting drove fixed solar arrays, first-play labels, wheel cues, lower opening loads, and non-autofocusing end cards.
 
 ### The physics
 
@@ -49,14 +49,14 @@ $$
 
 - Each event is announced 7 s ahead and acts only through those terms: an eclipse blocks direct sunlight, a 12 s flare multiplies solar flux by 1.7, a 21 s traffic surge adds 6 kW of compute load with three jobs paying 1.5×, and a 22 s coolant leak reduces active area and heat capacity.
 
-[Thermal model, daily schedule and replay verification](docs/THERMAL-MODEL.md)
+[Thermal model, fixed schedule and replay verification](docs/THERMAL-MODEL.md)
 
 ## How to play
 
 - Keep the core above **0°C** and below **60°C**. Drag the wheel left to reduce solar heating or right to warm up.
 - **Accept** adds heat immediately and pays when the job finishes. **Decline** costs nothing.
 - Watch for eclipse, solar flares, traffic surges and coolant leaks. In eclipse the wheel can’t catch sunlight, so a job can help keep the coolant liquid.
-- Everyone gets the same schedule each UTC day. Restart to try a different strategy.
+- The all-time leaderboard shows the score to beat. Press **Play** to start, even if scores are unavailable. Every run uses the same jobs and event timing. Restart to try a different strategy.
 
 ## Run locally
 

@@ -1,5 +1,5 @@
-import {utcDay,eventAt} from './daily.js'
-import {results} from './results.js'
+import {eventAt} from './daily.js'
+import {results,openingBoard} from './results.js'
 import {FrameMeter,RunFrames} from './fps.js'
 import {sound} from './sound.js'
 import {vehicle} from './vehicle.js'
@@ -8,16 +8,14 @@ import {create,advance,decide,clamp,power,balance,duration,readout,thermalStatus
 
 const $=id=>document.getElementById(id)
 const wheel=$('wheel'),modal=$('modal')
-const origin=Number(document.documentElement.dataset.time)||Date.now()
-const day=()=>utcDay(origin+performance.now())
 let ticks=0,choice=0,previousAngle=640,first=true
 try{first=!localStorage.getItem('orbit-parts-v4')}catch{}
 function newRun(){
   ticks=choice=0
   previousAngle=640
-  return {...create(day()),moves:[]}
+  return {...create(),moves:[]}
 }
-let g=newRun(),paused=false,drag=null,turned=false
+let g=newRun(),paused=true,drag=null,turned=false
 const craft=vehicle($('station')),audio=sound($('audio'))
 function resize(){drawSky($('sky'));craft.resize();craft.render(g.t,g.angle,g.temp,eventAt(g)?.type)}
 resize()
@@ -219,10 +217,16 @@ function restart(){runFrames=new RunFrames();clearMeter();g=newRun();turned=fals
 $('reset').onclick=restart
 $('pause').onclick=pause
 $('again').onclick=()=>{if(g.finish)return restart();modal.close();clearMeter();audio.run(true);paused=false;last=performance.now()}
-modal.oncancel=e=>{e.preventDefault();if(!g.finish)$('again').click()}
+modal.oncancel=e=>{e.preventDefault();if(!g.finish&&!modal.classList.contains('opening'))$('again').click()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 let last=performance.now(),slow=0,nextPaint=0
+audio.run(false)
 draw()
+openingBoard(()=>{
+  last=performance.now()
+  audio.run(true)
+  paused=false
+})
 function tick(now){
   requestAnimationFrame(tick)
   const elapsed=(now-last)/1000

@@ -173,8 +173,7 @@ header{position:absolute;top:clamp(14px,3.3dvh,32px);align-items:flex-start}
 dialog{padding:21px;width:min(404px,94vw);max-height:94dvh;overflow-y:auto;background:radial-gradient(ellipse at 92% 0,#163052 0,transparent 45%),#080f1d;box-shadow:0 12px 65px #0009}
 .brand,.outcome,.secondary,#submit-score,.outcome>div,#leaders li{display:flex;align-items:center}
 .brand{gap:8px;letter-spacing:.12em;font-weight:700;font-size:16px}
-#date,#board-day,.outcome small,#message,#empty{font:13px Mono,monospace;color:#a9bfd8;letter-spacing:0}
-#date{margin-left:auto}
+.outcome small,#message,#empty{font:13px Mono,monospace;color:#a9bfd8;letter-spacing:0}
 #title{margin:15px 0 0}
 .finished #title{font-size:18px;font-weight:500;margin:14px 0 0;color:#d3e0f4}
 #score{font:700 58px/1.08 Grotesk,sans-serif;letter-spacing:-.055em;color:#89f6cd}
@@ -200,10 +199,26 @@ dialog{padding:21px;width:min(404px,94vw);max-height:94dvh;overflow-y:auto;backg
 #leaders span:first-child{width:3ch;color:#a9bfd8}
 #leaders span:last-child{margin-left:auto;color:#89f6cd}
 #back{width:100%}
+#intro-brand{justify-content:center}
+.opening #board{display:flex;flex-direction:column;max-height:calc(94dvh - 46px)}
+.opening #board h2{margin:12px 0 4px}
+#target{font-size:19px;font-weight:700;color:#89f6cd;font-variant-numeric:tabular-nums}
+.opening #leaders{overflow-y:auto;flex-shrink:1}
+.opening #empty{margin:0 0 12px}
+.opening #empty:empty{display:none}
+#play{width:100%;min-height:50px;background:#ecf6ff;color:#061122;border:none;font:700 18px Grotesk,sans-serif}
+@media(max-height:660px){
+  .opening #board{max-height:calc(94dvh - 28px)}
+  .opening #board h2{margin:6px 0 2px;font-size:21px}
+  .opening #leaders{margin:6px 0}
+  .opening #leaders li{padding:clamp(1px,calc(4.6dvh - 23px),5px) 6px;font-size:15px}
+  .opening #empty{margin-bottom:7px;font-size:12px}
+  #play{min-height:44px}
+}
 @media(max-height:660px),(max-width:355px){
   dialog,dialog:has(#performance:not([hidden])){padding:12px}
   .brand{font-size:14px}.brand img{width:25px}
-  #date{font-size:12px}.outcome{margin:6px 0;padding:6px 0}
+  .outcome{margin:6px 0;padding:6px 0}
   #score{font-size:40px}.finished #title,#performance{margin-top:5px}
   #performance{padding:4px 0}#message{margin:4px 0}
   #again,.secondary{margin-top:6px}

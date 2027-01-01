@@ -59,19 +59,19 @@ Each warning appears 7 s ahead. Events change the terms in the equation without 
 | Traffic surge, 21 s | Compute rises by 6 kW even if every offer is declined. Three jobs offered 9 s apart pay 1.5× their usual rewards. | Overlapping jobs add their loads while they run, even after the surge ends. |
 | Coolant leak, 22 s | One third of the liquid circuit goes offline. Active area falls to $30 + 70(2/3) \approx 76.67$ m² and heat capacity falls by 15% to 22.95 kJ/K. | Emission and both absorbed radiation terms shrink. The same net power changes temperature faster. |
 
-## Daily schedule and replay verification
+## Fixed schedule and replay verification
 
-The [scheduler](../src/daily.js) converts the UTC date to an integer seed in YYYYMMDD format. A 32-bit linear congruential generator advances once per draw.
+The [scheduler](../src/daily.js) uses the fixed seed 20261231 to preserve the December 31, 2026 UTC schedule. A 32-bit linear congruential generator advances once per draw.
 
 $$
 x_{k+1} = (1664525\,x_k + 1013904223) \bmod 2^{32}
 $$
 
-The first three draws set the start times of the flare, surge and leak. Orbital geometry sets eclipse timing. Subsequent draws select jobs for the 13-offer schedule. Restarting on the same UTC day reproduces the schedule regardless of player choices.
+The first three draws set the start times of the flare, surge and leak. Orbital geometry sets eclipse timing. Subsequent draws select jobs for the 13-offer schedule. Restarting on any date reproduces the schedule regardless of player choices.
 
-The browser logs each changed wheel angle or decision as `[tick, angle in tenths of a degree, choice]`. The [Worker](../worker/board.js) rebuilds the day, applies each input before its recorded tick and runs the same solver. It rejects invalid input order, out-of-range angles and decisions without an open offer.
+The browser logs each changed wheel angle or decision as `[tick, angle in tenths of a degree, choice]`. The [Worker](../worker/board.js) rebuilds the fixed schedule, applies each input before its recorded tick and runs the same solver. It rejects invalid input order, out-of-range angles and decisions without an open offer.
 
-A submission must consume the entire input log and reproduce the claimed tick count, finish reason and score. The Worker derives peak temperature from the replay, stores verified entries in D1 and returns the day's top ten. Replay checks that a run is possible under the game rules. The [replay tests](../test/daily.test.js) cover valid finishes and altered claims.
+A submission must consume the entire input log and reproduce the claimed tick count, finish reason and score. The Worker derives peak temperature from the replay, stores verified entries in D1 and returns the all-time top ten, including verified scores from earlier schedules. Tied runs share a rank. Replay checks that a run is possible under the game rules. The [replay tests](../test/daily.test.js) cover valid finishes and altered claims.
 
 ## Grounding
 

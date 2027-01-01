@@ -1,8 +1,10 @@
 import {ingress,egress} from './orbit.js'
 
 export const utcDay=(now=Date.now())=>new Date(now).toISOString().slice(0,10)
-export function schedule(day){
-  let seed=Number(day.replaceAll('-',''))
+// The original 2026-12-31 UTC schedule is now shared by every run and replay.
+export const fixedSeed=20261231
+export function schedule(){
+  let seed=fixedSeed
   function roll(n){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     return Math.floor(seed/4294967296*n)

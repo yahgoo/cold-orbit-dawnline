@@ -1,18 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {create,advance,decide,balance,flux,step} from '../src/physics.js'
-import {eventAt,utcDay,schedule} from '../src/daily.js'
+import {eventAt,schedule} from '../src/daily.js'
 import {replay,board} from '../worker/board.js'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 
 const day='2026-12-29',now=Date.parse(day+'T12:00:00Z')
-test('UTC rollover, stable schedule, changed next day, no input-dependent arrival time',()=>{
-  assert.equal(utcDay(now+12*3600000-1),day)
-  const tomorrow=utcDay(now+12*3600000)
-  assert.deepEqual(schedule(day),schedule(day))
-  assert.notDeepEqual(schedule(day).jobs,schedule(tomorrow).jobs)
-  assert.notDeepEqual(schedule(day).events,schedule(tomorrow).events)
+test('Every date reproduces the complete 2026-12-31 schedule',()=>{
+  const fixed=schedule()
+  assert.deepEqual(fixed.jobs.map(j=>[j.start,j.name,j.reward,j.load,j.length]),[
+    [10,'Image render',120,3000,14],[24,'Image render',120,2000,15],
+    [35,'Data relay',180,2000,15],[47,'Climate model',420,17000,21],
+    [61,'Map tiles',150,17500,14],[74.5,'AI training',390,35500,19],
+    [88,'Video encode',260,24500,17],[100,'Final render',720,40000,18],
+    [109,'Cloud search',450,29000,17],[118,'Fluid solver',720,38500,22],
+    [133,'DNA storage',190,21500,15],[146,'Orbit model',360,34500,18],
+    [159,'Star survey',210,22500,15]
+  ])
+  assert.deepEqual(fixed.events.map(e=>[e.type,e.start,e.end]),[
+    ['shadow',47.09622183438574,68.90377816561428],
+    ['flare',81,93],['surge',100,121],['leak',135,157]
+  ])
+  for(const date of [day,'2026-12-31','2027-01-01','2030-02-01']){
+    assert.deepEqual(schedule(date),fixed)
+    assert.deepEqual(create(date).jobs,fixed.jobs)
+    assert.deepEqual(create(date).events,fixed.events)
+  }
   const a=create(day),b=create(day)
   b.angle=0
   for(let i=0;i<660;i++){advance(a);advance(b)}
@@ -70,7 +84,7 @@ test('Replays pay for completed work only and reject impossible claims',()=>{
     assert.equal(replay({...a,...change}),undefined)
   }
 })
-test('Daily board uses the schema migration, rejects invalid data, persists ties and de-duplicates retries',async()=>{
+test('All-time board uses the schema migration, rejects invalid data, persists ties and de-duplicates retries',async()=>{
   const sqlite=new DatabaseSync(':memory:')
   sqlite.exec(readFileSync('migrations/0001_scores.sql','utf8'))
   const db={prepare:sql=>({bind:(...args)=>()=>({results:sqlite.prepare(sql).all(...args)})}),batch:list=>list.map(q=>q())}
@@ -78,7 +92,6 @@ test('Daily board uses the schema migration, rejects invalid data, persists ties
   const run=pilot(day)
   assert.equal((await send({...run,initials:'A1C'})).status,400)
   assert.equal((await send({...run,score:9999})).status,422)
-  assert.equal((await send({...run,day:'2026-12-28'})).status,409)
   assert.equal((await (await send()).json()).top.length,0)
   for(const initials of ['AAA','AAA','BBB']){
     const r=await (await send({...run,initials})).json()
@@ -127,4 +140,31 @@ test('The low initial electrical load ends at 45s, independent of inputs',()=>{
   }
   assert(g.peak<51)
   assert(g.temp>0)
+})
+
+test('All-time ranks include legacy dates, share ties, cap the list and retain every run',async()=>{
+  const sqlite=new DatabaseSync(':memory:')
+  sqlite.exec(readFileSync('migrations/0001_scores.sql','utf8'))
+  const db={prepare:sql=>({bind:(...args)=>()=>({results:sqlite.prepare(sql).all(...args)})}),batch:list=>list.map(q=>q())}
+  const insert=sqlite.prepare('INSERT INTO scores VALUES (?,?,?,?,?,?)')
+  const run=pilot(day)
+  const scores=[2200,2200,2100,2000,1600,900,800,700,600,500,400,10]
+  scores.forEach((score,i)=>insert.run('old'+i,i%2?'2026-12-29':'2026-12-30','OLD',score,365,now+i))
+  const url='https://example.org/api/board?day=2028-01-01&score='
+  const read=async score=>(await board(new Request(url+score),db,now)).json()
+  assert.equal((await read(2200)).rank,1)
+  assert.equal((await read(2100)).rank,3)
+  const before=await read(run.score)
+  assert.deepEqual(before.top.map(r=>r.score),scores.slice(0,10))
+  assert.equal(before.rank,1+scores.filter(s=>s>run.score).length)
+  for(const time of [now,now+86400000]){
+    const req=new Request(url+run.score,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...run,day:undefined})})
+    const posted=await (await board(req,db,time)).json()
+    assert.equal(posted.saved,true)
+    assert.equal(posted.rank,before.rank)
+  }
+  assert.equal((await read(1)).rank,scores.length+2)
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM scores').get().n,scores.length+1)
+  assert.deepEqual(sqlite.prepare("SELECT score FROM scores WHERE initials='OLD' ORDER BY created").all().map(r=>r.score),scores)
+  sqlite.close()
 })
