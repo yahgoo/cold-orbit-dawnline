@@ -34,6 +34,16 @@ sup{font-size:.48em;align-self:flex-start;margin:.32em 0 0 .13em;letter-spacing:
 #space{position:relative;flex:auto;min-height:0;width:100%}
 #station{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #desk{width:100%}
+.in-flight #desk{position:relative}
+/* Keep the globe visible between controls, with shading local to the lettering. */
+.in-flight .slot,.in-flight .mark,.in-flight #fps{text-shadow:0 1px 3px #020712,0 0 8px #020712}
+.in-flight .slot,.in-flight .mark{isolation:isolate;position:relative}
+.in-flight .slot:before,.in-flight .mark:before{content:"";position:absolute;pointer-events:none;z-index:-1;background:radial-gradient(ellipse closest-side,#020915c9 15%,#02091594 60%,transparent)}
+.in-flight .slot:before{width:min(560px,100%);height:160%}
+.in-flight .mark:before{inset:-30px -18px}
+.in-flight #fps:before{content:"";position:absolute;inset:0 -10px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse closest-side,#020915b0 30%,transparent)}
+.in-flight #fps{isolation:isolate}
+.in-flight .mark svg,.in-flight #hint svg{filter:drop-shadow(0 1px 3px #020712)}
 .slot{flex-direction:column;height:clamp(87px,11dvh,112px);margin-bottom:1dvh}
 #coolant-label{display:flex;align-items:center;gap:7px;color:var(--blue);font-size:14px;font-weight:600;margin-bottom:5px}
 #coolant-label:before{content:"";width:20px;height:12px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.6px) 0 0/5px 4px}
@@ -156,7 +166,7 @@ header{position:absolute;top:clamp(14px,3.3dvh,32px);align-items:flex-start}
   dialog:has(#performance:not([hidden])){padding:16px}
   #performance{font-size:13px}
 }
-/* Flight cues share the instrument panel. Nothing is overlaid on the orbit. */
+/* Flight cues */
 #phase.alert{display:block;font-size:13px;letter-spacing:.08em;color:#ffc481}
 #legend-parts{display:flex;justify-content:center;gap:14px;font:600 14px Grotesk,sans-serif;margin:6px 0;color:#cfdef1}
 #legend-parts span{display:flex;gap:5px;align-items:center}

@@ -223,6 +223,10 @@ let last=performance.now(),slow=0,nextPaint=0
 audio.run(false)
 draw()
 openingBoard(()=>{
+  document.querySelector('main').classList.add('in-flight')
+  craft.resize()
+  // Job text and event labels can wrap on small phones.
+  new ResizeObserver(()=>craft.resize()).observe($('space'))
   last=performance.now()
   audio.run(true)
   paused=false

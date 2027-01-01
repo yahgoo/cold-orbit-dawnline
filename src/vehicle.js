@@ -161,12 +161,21 @@ export function vehicle(canvas){
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
   let impact=-1,lastEvent
   let w,h,scale=20,ratio=2,level=0,orientation=64,previous=0
+  // Keep the station framed in its original slot. After Play, extend only
+  // the bottom of the camera and canvas through the controls to the safe edge.
+  let extra=0
   function resize(){
-    w=canvas.clientWidth||1;h=canvas.clientHeight||1
+    const slot=canvas.parentElement,main=slot.parentElement
+    const playing=main.classList.contains('in-flight')
+    const bounds=slot.getBoundingClientRect()
+    w=slot.clientWidth||1;h=slot.clientHeight||1
+    const height=playing?main.getBoundingClientRect().bottom-bounds.top:bounds.height
+    extra=Math.max(0,Math.round(height)-h)
+    canvas.style.height=playing?height+'px':'100%'
     ratio=Math.min([2,1.5,1,.8][level],devicePixelRatio)
-    renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
+    renderer.setPixelRatio(ratio);renderer.setSize(w,h+extra,false)
     scale=Math.min(w/19.2,h/13.65,68)
-    cam.left=-(cam.right=w/scale/2);cam.top=h/scale*.367;cam.bottom=cam.top-h/scale
+    cam.left=-(cam.right=w/scale/2);cam.top=h/scale*.367;cam.bottom=cam.top-(h+extra)/scale
     cam.updateProjectionMatrix()
   }
   function render(t,angle,temp,event){
@@ -179,7 +188,7 @@ export function vehicle(canvas){
     previous=t
     const {liquid,solid}=flux(temp,angle,0,0,event)
     const light=orbit(t),{direct,bounce}=light
-    globe(light,w,h,level)
+    globe(light,w,h,level,extra)
     key.position.copy(solarDirection)
     key.intensity=direct*(event==='flare'?7.31:4.3)
     rim.intensity=.26+bounce*2.1

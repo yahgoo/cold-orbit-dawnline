@@ -4,34 +4,38 @@ import * as T from 'three'
 // strip of sky. Light and geography are evaluated in the same orbital frame.
 export function earth(scene){
   const uniforms={
-    size:{value:new T.Vector2()},sun:{value:new T.Vector3()},spin:{value:new T.Vector2()},
+    size:{value:new T.Vector3()},sun:{value:new T.Vector3()},spin:{value:new T.Vector2()},
     dayMap:{value:null},nightMap:{value:null},cloudMap:{value:null},
     detail:{value:true},drift:{value:0},ready:{value:new T.Vector3()}
   }
   const mat=new T.ShaderMaterial({
     uniforms,depthWrite:false,depthTest:false,
     vertexShader:`
+      uniform vec3 size;
       varying vec2 v;
       void main(){
-        v=uv*vec2(1.,.54);
+        // Cover the same horizon and atmosphere, plus the area below them.
+        v=uv*vec2(1.,(size.y*.54+size.z)/(size.y+size.z));
         gl_Position=vec4(2.*v-1.,0.,1.);
       }`,
     fragmentShader:`
       varying vec2 v;
-      uniform vec2 size,spin;
+      uniform vec3 size;
+      uniform vec2 spin;
       uniform vec3 sun,ready;
       uniform sampler2D dayMap,nightMap,cloudMap;
       uniform float drift;
       uniform bool detail;
       void main(){
         float h=size.y*.308;
-        float r=max(size.x*.89,size.x*size.x/(6.4*h));
-        vec2 p=vec2((v.x-.5)*size.x,v.y*size.y-h)/r+vec2(0.,1.);
+        float cap=h+size.z;
+        float r=max(max(size.x*.89,size.x*size.x/(6.4*h)),cap*1.35);
+        vec2 p=vec2((v.x-.5)*size.x,v.y*(size.y+size.z)-cap)/r+vec2(0.,1.);
         float d=(1.-length(p))*r;
         float scale=clamp(h/83.,.57,1.65);
         if(d < -36.*scale)discard;
         float z=sqrt(max(0.,1.-dot(p,p)));
-        float crop=.586*inversesqrt(1.-pow(1.-h/r,2.));
+        float crop=(size.z > 0. ? .86 : .586)*inversesqrt(1.-pow(1.-cap/r,2.));
         vec2 tangent=vec2(p.x,z)*crop;
         vec3 n=vec3(tangent.x,sqrt(max(0.,1.-dot(tangent,tangent))),tangent.y);
         float mu=dot(n,sun);
@@ -40,7 +44,7 @@ export function earth(scene){
         float blue=.16+.84*smoothstep(-.35,.24,mu);
         float depth=d/scale;
         vec3 air=vec3(.11,.49,1.)*blue+vec3(.82,.28,.08)*twilight;
-        float fade=smoothstep(.0,.071,v.y);
+        float fade=size.z > 0. ? 1. : smoothstep(.0,.071,v.y);
         vec3 line=air*exp(-abs(depth)*.38)+vec3(.55,.79,.99)*blue*exp(-abs(depth)*1.15);
         if(d<0.){
           float a=exp(depth*.12);
@@ -58,7 +62,9 @@ export function earth(scene){
         float lights=texture2D(nightMap,uv,-.6).r;
         float urban=detail?texture2D(nightMap,uv,1.15).r:lights;
         float lamps=smoothstep(.083,.61,lights)+.38*smoothstep(.09,.48,urban);
-        vec2 clouds=.5+.403*vec2(world.x,world.y*.8+world.z*.6)+vec2(drift,0.);
+        // Use spherical UVs on the extended surface so the clouds do not
+        // fold over or smear as they cross the foreground.
+        vec2 clouds=(size.z > 0. ? uv : .5+.403*vec2(world.x,world.y*.8+world.z*.6))+vec2(drift,0.);
         float cover=texture2D(cloudMap,clouds,-.45).r*ready.z;
         float shade=detail?texture2D(cloudMap,clouds-vec2(.003,.001)).r*ready.z:0.;
         float sunlit=sqrt(max(0.,mu));
@@ -86,11 +92,11 @@ export function earth(scene){
       })
     }
   }))
-  return (light,w,h,level)=>{
+  return (light,w,h,level,extra)=>{
     const {x,y,z,phase}=light
     uniforms.sun.value.set(x,y,z)
     uniforms.spin.value.set(Math.cos(phase),Math.sin(phase))
-    uniforms.size.value.set(w,h)
+    uniforms.size.value.set(w,h,extra)
     uniforms.drift.value=phase*.003
     uniforms.detail.value=level<1
   }
